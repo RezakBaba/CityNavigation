@@ -5,7 +5,7 @@ Java + Princeton *Algorithms, 4th Edition* library (algs4)
 
 **Student:** Rezak Sadiku, Computer Engineering
 
-**Git repository:** this folder is a Git repository. The full commit history is in the `.git` folder included in the ZIP (view it with `git log`).
+**GitHub repository:** https://github.com/RezakBaba/CityNavigation
 
 The program stores a city as a weighted directed graph (locations are vertices, roads are edges with a length in km).
 It finds the shortest route between two locations with **Dijkstra's algorithm** and compares it with **BFS**, which finds the route with the fewest roads.
