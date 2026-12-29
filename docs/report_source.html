@@ -26,12 +26,12 @@
 
 <table class="cover">
   <tr><td><b>Student</b></td><td>Rezak Sadiku</td></tr>
-  <tr><td><b>Program</b></td><td>Computer Engineering, Group 2</td></tr>
+  <tr><td><b>Program</b></td><td>Computer Engineering</td></tr>
   <tr><td><b>Course</b></td><td>Data Structures</td></tr>
   <tr><td><b>Instructor</b></td><td>Asst. Prof. Dr. Afan Hasan</td></tr>
   <tr><td><b>Teaching Assistants</b></td><td>Lorik Limani, Viktorija Angelovska</td></tr>
   <tr><td><b>Language / Library</b></td><td>Java 11+ / Princeton algs4</td></tr>
-  <tr><td><b>GitHub repository</b></td><td>https://github.com/&lt;your-username&gt;/CityNavigation</td></tr>
+  <tr><td><b>Git repository</b></td><td>Included in the submission ZIP (<code>.git</code> folder, full commit history)</td></tr>
   <tr><td><b>Date</b></td><td>29 December 2026</td></tr>
 </table>
 
@@ -282,7 +282,7 @@ Total distance: 12.40 km   Road segments: 2</pre>
 <p><b>Method</b> (<code>citynav.tools.Benchmark</code>): maps with V = 1,000 to 128,000 locations and E = 4V roads were generated with a fixed seed. For each size, 20 random start
 locations were chosen and each algorithm computed all shortest paths from each start (a full single-source run). This was repeated in 7 rounds, with garbage collection
 before each round, and the <b>median</b> round is reported as the time per run. Before measuring, a warm-up phase lets the JIT compiler optimise the code.
-Machine: Windows 11, OpenJDK 21, heap limit 3 GB.</p>
+Machine: Windows 11, OpenJDK 21, heap limit 2 GB.</p>
 <table>
   <tr><th>V</th><th>E</th><th>BFS (ms)</th><th>Dijkstra own (ms)</th><th>Dijkstra algs4 (ms)</th><th>Dijkstra / BFS</th><th>BFS ns per (V+E)</th><th>Dijkstra ns per E·log₂V</th><th>Trips where BFS is longer</th><th>BFS extra distance</th></tr>
   <tr><td>1,000</td><td>4,000</td><td>0.048</td><td>0.135</td><td>0.168</td><td>2.8×</td><td>9.5</td><td>3.4</td><td>91.0%</td><td>+20.4%</td></tr>

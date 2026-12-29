@@ -3,7 +3,9 @@
 **Data Structures Term Project 2026/2027, Project 1**
 Java + Princeton *Algorithms, 4th Edition* library (algs4)
 
-GitHub repository: `https://github.com/<your-username>/CityNavigation` *(replace with your link)*
+**Student:** Rezak Sadiku, Computer Engineering
+
+**Git repository:** this folder is a Git repository. The full commit history is in the `.git` folder included in the ZIP (view it with `git log`).
 
 The program stores a city as a weighted directed graph (locations are vertices, roads are edges with a length in km).
 It finds the shortest route between two locations with **Dijkstra's algorithm** and compares it with **BFS**, which finds the route with the fewest roads.
@@ -94,7 +96,7 @@ CityNavigation/
 ├── data/novagrad.txt                       main dataset: 25 locations, 95 directed roads
 ├── data/generated_*.txt                    generated maps (100, 1,000, 10,000 locations)
 ├── results/                                test output, benchmark output, sample session
-├── docs/Technical_Report.docx / .pdf       technical report
+├── docs/Technical_Report.pdf               technical report (source: docs/report_source.html)
 ├── docs/figures/                           UML diagram and benchmark chart
 └── lib/algs4.jar                           Princeton algs4 library
 ```
