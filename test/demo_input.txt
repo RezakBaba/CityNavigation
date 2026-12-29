@@ -1,0 +1,40 @@
+1
+2
+Central Square
+Airport
+3
+central square
+airport
+4
+Central Square
+Airport
+6
+Central Square
+8
+Tech District
+East Gate
+y
+2
+Central Square
+Airport
+7
+Tech District
+East Gate
+-3
+3.0
+y
+2
+City Hall
+Old Town
+2
+Atlantis
+Zoo
+Lake Resort
+9
+New Stadium
+2
+New Stadium
+Zoo
+5
+42
+0
