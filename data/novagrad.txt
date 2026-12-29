@@ -1,0 +1,68 @@
+# ==============================================================
+# Novagrad - a fictional city map for the Smart City Navigation System
+# Simulated data, written by hand for this project (not a real city).
+#
+# Format:  From,To,DistanceKm,TWO|ONE
+#   TWO = two-way street (stored as two directed roads)
+#   ONE = one-way street (only From -> To)
+# 25 locations, 46 two-way streets + 3 one-way streets = 95 directed roads
+# ==============================================================
+
+# --- City centre ---
+Central Square,Old Town,1.2,TWO
+Central Square,City Hall,0.8,TWO
+Central Square,Main Library,1.0,TWO
+Central Square,Central Station,2.5,TWO
+Central Square,Shopping Mall,3.0,TWO
+Central Square,Tech District,4.0,TWO
+Old Town,Museum Quarter,0.9,TWO
+Old Town,Riverside Park,1.5,TWO
+Old Town,City Hall,0.7,ONE
+City Hall,Main Library,0.6,TWO
+City Hall,Fire Station,1.3,TWO
+Main Library,Museum Quarter,1.4,TWO
+Main Library,University Campus,2.2,TWO
+
+# --- University, science and hospitals ---
+University Campus,Science Park,1.8,TWO
+University Campus,Children's Hospital,2.0,TWO
+University Campus,West Gate,3.5,TWO
+University Campus,North Suburb,5.5,TWO
+Science Park,Tech District,2.6,TWO
+Science Park,City Hospital,2.4,TWO
+City Hospital,Children's Hospital,1.1,TWO
+City Hospital,Central Station,3.2,TWO
+Children's Hospital,West Gate,2.9,TWO
+
+# --- Transport ---
+Central Station,Bus Terminal,0.5,TWO
+Central Station,Industrial Zone,4.5,TWO
+Bus Terminal,South Suburb,5.0,TWO
+Bus Terminal,Shopping Mall,2.8,TWO
+Airport,Central Square,18.0,TWO
+Airport,East Gate,5.0,TWO
+Airport,Industrial Zone,11.0,TWO
+Airport,Tech District,9.5,ONE
+
+# --- Shopping, sport and leisure ---
+Shopping Mall,Stadium,1.9,TWO
+Shopping Mall,Tech District,2.2,TWO
+Stadium,East Gate,3.4,TWO
+Stadium,Riverside Park,2.7,TWO
+Stadium,Fire Station,2.0,TWO
+Riverside Park,Harbor,2.1,TWO
+Riverside Park,Zoo,1.6,TWO
+Museum Quarter,Zoo,2.3,TWO
+Fire Station,Riverside Park,1.8,ONE
+
+# --- Outskirts ---
+Harbor,Industrial Zone,3.8,TWO
+Harbor,Lake Resort,9.5,TWO
+Industrial Zone,South Suburb,4.2,TWO
+South Suburb,Lake Resort,7.0,TWO
+East Gate,Tech District,3.0,TWO
+East Gate,North Suburb,6.0,TWO
+North Suburb,Zoo,4.4,TWO
+North Suburb,Lake Resort,8.0,TWO
+West Gate,Lake Resort,12.0,TWO
+West Gate,South Suburb,9.0,TWO
