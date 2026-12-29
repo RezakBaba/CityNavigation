@@ -1,0 +1,389 @@
+Loaded data/novagrad.txt: 25 locations, 95 directed roads.
+
+================ SMART CITY NAVIGATION ================
+Map: data/novagrad.txt  |  25 locations, 95 directed roads
+-------------------------------------------------------
+ 1. List all locations
+ 2. Shortest route (Dijkstra)
+ 3. Route with fewest roads (BFS)
+ 4. Compare Dijkstra vs BFS for one trip
+ 5. Compare Dijkstra vs BFS for ALL trips (summary)
+ 6. Show roads leaving a location
+ 7. Add a road
+ 8. Remove a road
+ 9. Add a location
+10. Load map from file
+11. Save map to file
+12. Quick performance benchmark
+ 0. Exit
+Choose an option: 1
+Locations (25):
+   1. Central Square         (7 roads out)
+   2. Old Town               (4 roads out)
+   3. City Hall              (3 roads out)
+   4. Main Library           (4 roads out)
+   5. Central Station        (4 roads out)
+   6. Shopping Mall          (4 roads out)
+   7. Tech District          (4 roads out)
+   8. Museum Quarter         (3 roads out)
+   9. Riverside Park         (4 roads out)
+  10. Fire Station           (3 roads out)
+  11. University Campus      (5 roads out)
+  12. Science Park           (3 roads out)
+  13. Children's Hospital    (3 roads out)
+  14. West Gate              (4 roads out)
+  15. North Suburb           (4 roads out)
+  16. City Hospital          (3 roads out)
+  17. Bus Terminal           (3 roads out)
+  18. Industrial Zone        (4 roads out)
+  19. South Suburb           (4 roads out)
+  20. Airport                (4 roads out)
+  21. East Gate              (4 roads out)
+  22. Stadium                (4 roads out)
+  23. Harbor                 (3 roads out)
+  24. Zoo                    (3 roads out)
+  25. Lake Resort            (4 roads out)
+
+================ SMART CITY NAVIGATION ================
+Map: data/novagrad.txt  |  25 locations, 95 directed roads
+-------------------------------------------------------
+ 1. List all locations
+ 2. Shortest route (Dijkstra)
+ 3. Route with fewest roads (BFS)
+ 4. Compare Dijkstra vs BFS for one trip
+ 5. Compare Dijkstra vs BFS for ALL trips (summary)
+ 6. Show roads leaving a location
+ 7. Add a road
+ 8. Remove a road
+ 9. Add a location
+10. Load map from file
+11. Save map to file
+12. Quick performance benchmark
+ 0. Exit
+Choose an option: 2
+Start location: Central Square
+Destination:    Airport
+
+Dijkstra (own) route:
+   1. Central Square
+   2. Tech District
+   3. East Gate
+   4. Airport
+Total distance: 12.00 km   Road segments: 3
+
+================ SMART CITY NAVIGATION ================
+Map: data/novagrad.txt  |  25 locations, 95 directed roads
+-------------------------------------------------------
+ 1. List all locations
+ 2. Shortest route (Dijkstra)
+ 3. Route with fewest roads (BFS)
+ 4. Compare Dijkstra vs BFS for one trip
+ 5. Compare Dijkstra vs BFS for ALL trips (summary)
+ 6. Show roads leaving a location
+ 7. Add a road
+ 8. Remove a road
+ 9. Add a location
+10. Load map from file
+11. Save map to file
+12. Quick performance benchmark
+ 0. Exit
+Choose an option: 3
+Start location: central square
+Destination:    airport
+
+BFS (fewest roads) route:
+   1. Central Square
+   2. Airport
+Total distance: 18.00 km   Road segments: 1
+
+================ SMART CITY NAVIGATION ================
+Map: data/novagrad.txt  |  25 locations, 95 directed roads
+-------------------------------------------------------
+ 1. List all locations
+ 2. Shortest route (Dijkstra)
+ 3. Route with fewest roads (BFS)
+ 4. Compare Dijkstra vs BFS for one trip
+ 5. Compare Dijkstra vs BFS for ALL trips (summary)
+ 6. Show roads leaving a location
+ 7. Add a road
+ 8. Remove a road
+ 9. Add a location
+10. Load map from file
+11. Save map to file
+12. Quick performance benchmark
+ 0. Exit
+Choose an option: 4
+Start location: Central Square
+Destination:    Airport
+
+Algorithm            | Distance     | Segments  | Time
+---------------------+--------------+-----------+-----------
+Dijkstra (own)       | 12.00 km     | 3         | 0.160 ms
+BFS (fewest roads)   | 18.00 km     | 1         | 0.073 ms
+
+Dijkstra route: Central Square -> Tech District -> East Gate -> Airport
+BFS route:      Central Square -> Airport
+-> BFS uses 1 road(s) instead of 3, but is 6.00 km LONGER.
+   BFS minimises the number of roads, not the distance.
+
+================ SMART CITY NAVIGATION ================
+Map: data/novagrad.txt  |  25 locations, 95 directed roads
+-------------------------------------------------------
+ 1. List all locations
+ 2. Shortest route (Dijkstra)
+ 3. Route with fewest roads (BFS)
+ 4. Compare Dijkstra vs BFS for one trip
+ 5. Compare Dijkstra vs BFS for ALL trips (summary)
+ 6. Show roads leaving a location
+ 7. Add a road
+ 8. Remove a road
+ 9. Add a location
+10. Load map from file
+11. Save map to file
+12. Quick performance benchmark
+ 0. Exit
+Choose an option: 6
+Location: Central Square
+Roads leaving Central Square:
+  -> Airport                 18.00 km
+  -> Central Station          2.50 km
+  -> City Hall                0.80 km
+  -> Main Library             1.00 km
+  -> Old Town                 1.20 km
+  -> Shopping Mall            3.00 km
+  -> Tech District            4.00 km
+
+================ SMART CITY NAVIGATION ================
+Map: data/novagrad.txt  |  25 locations, 95 directed roads
+-------------------------------------------------------
+ 1. List all locations
+ 2. Shortest route (Dijkstra)
+ 3. Route with fewest roads (BFS)
+ 4. Compare Dijkstra vs BFS for one trip
+ 5. Compare Dijkstra vs BFS for ALL trips (summary)
+ 6. Show roads leaving a location
+ 7. Add a road
+ 8. Remove a road
+ 9. Add a location
+10. Load map from file
+11. Save map to file
+12. Quick performance benchmark
+ 0. Exit
+Choose an option: 8
+From: Tech District
+To:   East Gate
+Remove both directions? (y/n): y
+2 directed road(s) removed. Routes will now use the updated map.
+
+================ SMART CITY NAVIGATION ================
+Map: data/novagrad.txt  |  25 locations, 93 directed roads
+-------------------------------------------------------
+ 1. List all locations
+ 2. Shortest route (Dijkstra)
+ 3. Route with fewest roads (BFS)
+ 4. Compare Dijkstra vs BFS for one trip
+ 5. Compare Dijkstra vs BFS for ALL trips (summary)
+ 6. Show roads leaving a location
+ 7. Add a road
+ 8. Remove a road
+ 9. Add a location
+10. Load map from file
+11. Save map to file
+12. Quick performance benchmark
+ 0. Exit
+Choose an option: 2
+Start location: Central Square
+Destination:    Airport
+
+Dijkstra (own) route:
+   1. Central Square
+   2. City Hall
+   3. Fire Station
+   4. Stadium
+   5. East Gate
+   6. Airport
+Total distance: 12.50 km   Road segments: 5
+
+================ SMART CITY NAVIGATION ================
+Map: data/novagrad.txt  |  25 locations, 93 directed roads
+-------------------------------------------------------
+ 1. List all locations
+ 2. Shortest route (Dijkstra)
+ 3. Route with fewest roads (BFS)
+ 4. Compare Dijkstra vs BFS for one trip
+ 5. Compare Dijkstra vs BFS for ALL trips (summary)
+ 6. Show roads leaving a location
+ 7. Add a road
+ 8. Remove a road
+ 9. Add a location
+10. Load map from file
+11. Save map to file
+12. Quick performance benchmark
+ 0. Exit
+Choose an option: 7
+From: Tech District
+To:   East Gate
+Distance in km: -3
+  Please enter a positive number, e.g. 2.5
+Distance in km: 3.0
+Two-way street? (y/n): y
+Road added. Routes will now use the updated map.
+
+================ SMART CITY NAVIGATION ================
+Map: data/novagrad.txt  |  25 locations, 95 directed roads
+-------------------------------------------------------
+ 1. List all locations
+ 2. Shortest route (Dijkstra)
+ 3. Route with fewest roads (BFS)
+ 4. Compare Dijkstra vs BFS for one trip
+ 5. Compare Dijkstra vs BFS for ALL trips (summary)
+ 6. Show roads leaving a location
+ 7. Add a road
+ 8. Remove a road
+ 9. Add a location
+10. Load map from file
+11. Save map to file
+12. Quick performance benchmark
+ 0. Exit
+Choose an option: 2
+Start location: City Hall
+Destination:    Old Town
+
+Dijkstra (own) route:
+   1. City Hall
+   2. Central Square
+   3. Old Town
+Total distance: 2.00 km   Road segments: 2
+
+================ SMART CITY NAVIGATION ================
+Map: data/novagrad.txt  |  25 locations, 95 directed roads
+-------------------------------------------------------
+ 1. List all locations
+ 2. Shortest route (Dijkstra)
+ 3. Route with fewest roads (BFS)
+ 4. Compare Dijkstra vs BFS for one trip
+ 5. Compare Dijkstra vs BFS for ALL trips (summary)
+ 6. Show roads leaving a location
+ 7. Add a road
+ 8. Remove a road
+ 9. Add a location
+10. Load map from file
+11. Save map to file
+12. Quick performance benchmark
+ 0. Exit
+Choose an option: 2
+Start location: Atlantis
+  Unknown location "Atlantis". Type a name or a number (see option 1).
+Start location: Zoo
+Destination:    Lake Resort
+
+Dijkstra (own) route:
+   1. Zoo
+   2. North Suburb
+   3. Lake Resort
+Total distance: 12.40 km   Road segments: 2
+
+================ SMART CITY NAVIGATION ================
+Map: data/novagrad.txt  |  25 locations, 95 directed roads
+-------------------------------------------------------
+ 1. List all locations
+ 2. Shortest route (Dijkstra)
+ 3. Route with fewest roads (BFS)
+ 4. Compare Dijkstra vs BFS for one trip
+ 5. Compare Dijkstra vs BFS for ALL trips (summary)
+ 6. Show roads leaving a location
+ 7. Add a road
+ 8. Remove a road
+ 9. Add a location
+10. Load map from file
+11. Save map to file
+12. Quick performance benchmark
+ 0. Exit
+Choose an option: 9
+Name of the new location: New Stadium
+Location added. Use option 7 to connect it with roads.
+
+================ SMART CITY NAVIGATION ================
+Map: data/novagrad.txt  |  26 locations, 95 directed roads
+-------------------------------------------------------
+ 1. List all locations
+ 2. Shortest route (Dijkstra)
+ 3. Route with fewest roads (BFS)
+ 4. Compare Dijkstra vs BFS for one trip
+ 5. Compare Dijkstra vs BFS for ALL trips (summary)
+ 6. Show roads leaving a location
+ 7. Add a road
+ 8. Remove a road
+ 9. Add a location
+10. Load map from file
+11. Save map to file
+12. Quick performance benchmark
+ 0. Exit
+Choose an option: 2
+Start location: New Stadium
+Destination:    Zoo
+
+Dijkstra (own): there is NO route between these locations.
+
+================ SMART CITY NAVIGATION ================
+Map: data/novagrad.txt  |  26 locations, 95 directed roads
+-------------------------------------------------------
+ 1. List all locations
+ 2. Shortest route (Dijkstra)
+ 3. Route with fewest roads (BFS)
+ 4. Compare Dijkstra vs BFS for one trip
+ 5. Compare Dijkstra vs BFS for ALL trips (summary)
+ 6. Show roads leaving a location
+ 7. Add a road
+ 8. Remove a road
+ 9. Add a location
+10. Load map from file
+11. Save map to file
+12. Quick performance benchmark
+ 0. Exit
+Choose an option: 5
+Running Dijkstra and BFS from every location...
+Pairs compared ............... 600
+BFS route longer than Dijkstra  271 pairs (45.2%)
+Average distance  Dijkstra: 6.94 km   BFS: 9.67 km  (BFS +39.4%)
+Average segments  Dijkstra: 2.82      BFS: 2.44
+Biggest difference: Harbor -> Main Library (BFS is 28.90 km longer)
+
+
+================ SMART CITY NAVIGATION ================
+Map: data/novagrad.txt  |  26 locations, 95 directed roads
+-------------------------------------------------------
+ 1. List all locations
+ 2. Shortest route (Dijkstra)
+ 3. Route with fewest roads (BFS)
+ 4. Compare Dijkstra vs BFS for one trip
+ 5. Compare Dijkstra vs BFS for ALL trips (summary)
+ 6. Show roads leaving a location
+ 7. Add a road
+ 8. Remove a road
+ 9. Add a location
+10. Load map from file
+11. Save map to file
+12. Quick performance benchmark
+ 0. Exit
+Choose an option: 42
+Unknown option, please enter a number from the menu.
+
+================ SMART CITY NAVIGATION ================
+Map: data/novagrad.txt  |  26 locations, 95 directed roads
+-------------------------------------------------------
+ 1. List all locations
+ 2. Shortest route (Dijkstra)
+ 3. Route with fewest roads (BFS)
+ 4. Compare Dijkstra vs BFS for one trip
+ 5. Compare Dijkstra vs BFS for ALL trips (summary)
+ 6. Show roads leaving a location
+ 7. Add a road
+ 8. Remove a road
+ 9. Add a location
+10. Load map from file
+11. Save map to file
+12. Quick performance benchmark
+ 0. Exit
+Choose an option: 0
+Goodbye!

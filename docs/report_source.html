@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Smart City Navigation System - Technical Report</title>
+<style>
+  body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.35; color: #111; }
+  h1 { font-size: 22pt; color: #1e3a5f; margin-bottom: 4pt; }
+  h2 { font-size: 15pt; color: #1e3a5f; border-bottom: 1.5pt solid #1e3a5f; padding-bottom: 2pt; margin-top: 18pt; }
+  h3 { font-size: 12pt; color: #1e3a5f; margin-top: 12pt; }
+  table { border-collapse: collapse; margin: 6pt 0 10pt 0; }
+  th { background: #1e3a5f; color: white; padding: 4pt 7pt; border: 1pt solid #1e3a5f; text-align: left; font-size: 10pt; }
+  td { border: 1pt solid #b8c2cc; padding: 3pt 7pt; vertical-align: top; font-size: 10pt; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.5pt; background: #f3f4f6; border: 1pt solid #d1d5db; padding: 6pt; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; }
+  .caption { font-size: 9.5pt; color: #444; font-style: italic; margin-top: 2pt; }
+  .cover td { border: none; padding: 2pt 10pt 2pt 0; font-size: 11pt; }
+  .note { background: #eef4fb; border-left: 3pt solid #2563eb; padding: 5pt 8pt; }
+</style>
+</head>
+<body>
+
+<p style="color:#2563eb; font-weight:bold; letter-spacing:1pt; margin-bottom:0">DATA STRUCTURES, TERM PROJECT 2026/2027</p>
+<h1>Smart City Navigation System</h1>
+<p style="font-size:13pt; color:#444; margin-top:0">Technical Report (Project 1: Dijkstra vs. BFS)</p>
+
+<table class="cover">
+  <tr><td><b>Student</b></td><td>Rezak Sadiku</td></tr>
+  <tr><td><b>Program</b></td><td>Computer Engineering, Group 2</td></tr>
+  <tr><td><b>Course</b></td><td>Data Structures</td></tr>
+  <tr><td><b>Instructor</b></td><td>Asst. Prof. Dr. Afan Hasan</td></tr>
+  <tr><td><b>Teaching Assistants</b></td><td>Lorik Limani, Viktorija Angelovska</td></tr>
+  <tr><td><b>Language / Library</b></td><td>Java 11+ / Princeton algs4</td></tr>
+  <tr><td><b>GitHub repository</b></td><td>https://github.com/&lt;your-username&gt;/CityNavigation</td></tr>
+  <tr><td><b>Date</b></td><td>29 December 2026</td></tr>
+</table>
+
+<h2>1. Introduction and Project Objectives</h2>
+<p>Online maps answer the same question millions of times a day: <i>what is the best way to get from A to B?</i>
+This project builds a simplified navigation service for a city. Each location (a square, a hospital, the airport, and so on)
+is a vertex of a graph, and each road segment is a directed edge whose weight is its length in kilometres.
+A two-way street is stored as two directed edges.</p>
+<p>The objectives of the project are:</p>
+<ul>
+  <li>Represent a city as an edge-weighted directed graph using the algs4 library.</li>
+  <li>Compute the shortest route by distance with <b>Dijkstra's algorithm</b>, implemented <b>from scratch</b> together with its priority queue.</li>
+  <li>Use <b>Breadth-First Search (BFS)</b> as a baseline that finds the route with the fewest roads, and show why this is not always the shortest route.</li>
+  <li>Allow the map to change (roads added or removed) and re-run queries on the updated map.</li>
+  <li>Measure and explain the running time of both algorithms on maps of increasing size (up to 128,000 locations).</li>
+</ul>
+
+<h2>2. Problem Definition</h2>
+<p><b>Input:</b> a city map loaded from a text file, consisting of a set of named locations <i>V</i> and a set of directed roads
+<i>E</i>, each road <i>(u, v)</i> having a positive length <i>w(u, v)</i> in km. The user also enters a start location <i>s</i> and a destination <i>t</i>.</p>
+<p><b>Output:</b> the sequence of locations <i>s = v<sub>0</sub>, v<sub>1</sub>, ..., v<sub>k</sub> = t</i> that minimises the total length
+<i>w(v<sub>0</sub>,v<sub>1</sub>) + ... + w(v<sub>k-1</sub>,v<sub>k</sub>)</i>, together with this total length and the number of road segments <i>k</i>.
+If <i>t</i> cannot be reached from <i>s</i> (for example because of one-way streets or an isolated location), the program must say so.</p>
+<p>This is the <b>single-pair shortest-path problem</b> on a graph with non-negative weights, which Dijkstra's algorithm solves.
+BFS solves a different problem, the path with the minimum <i>number</i> of edges. Because the two problems differ, BFS may return a route with fewer
+roads but a longer total distance. Showing this difference is the core of the required comparison.</p>
+<p><b>Additional challenge:</b> the algs4 <code>EdgeWeightedDigraph</code> has no method to remove an edge, so we had to design how road removal is handled (Section 6.3).</p>
+
+<h2>3. Functional Requirements</h2>
+<table>
+  <tr><th>#</th><th>Requirement (from the brief)</th><th>How it is implemented</th><th>Menu option</th></tr>
+  <tr><td>1</td><td>Represent locations as vertices and roads as weighted edges</td><td><code>CityMap</code> builds an algs4 <code>EdgeWeightedDigraph</code> with <code>DirectedEdge</code> objects; names are mapped to vertex numbers by a hash symbol table</td><td>loaded at start / 10</td></tr>
+  <tr><td>2</td><td>Select a start and a destination</td><td>The user types a name (case-insensitive) or a number from the list; invalid input is asked again</td><td>2, 3, 4</td></tr>
+  <tr><td>3</td><td>Calculate the shortest route</td><td>Own <code>DijkstraShortestPath</code> with own <code>IndexMinHeap</code></td><td>2</td></tr>
+  <tr><td>4</td><td>Display the complete route and total distance</td><td>Every stop is printed in order, followed by the total km and the number of road segments</td><td>2, 3, 4</td></tr>
+  <tr><td>5</td><td>Support multiple route queries</td><td>The menu loops until the user chooses Exit, and the map stays in memory</td><td>all</td></tr>
+  <tr><td>6</td><td>Add or remove roads</td><td>One-way or two-way roads, validated (positive length, no duplicates, no self-loops); the graph is rebuilt lazily</td><td>7, 8 (and 9 for locations)</td></tr>
+  <tr><td>7</td><td>Display available connections</td><td>All roads leaving a location, with their lengths, sorted by name</td><td>6</td></tr>
+  <tr><td>+</td><td>Comparison mode (Dijkstra vs BFS side by side)</td><td>Table with distance, segments and time for one trip, plus an all-pairs summary</td><td>4, 5</td></tr>
+  <tr><td>+</td><td>Load / save map, performance benchmark</td><td><code>MapFileIO</code>, <code>Benchmark</code></td><td>10, 11, 12</td></tr>
+</table>
+
+<h2>4. System Design and UML Class Diagram</h2>
+<p>The code is organised into packages by responsibility, so that the user interface, the data and the algorithms are separate:</p>
+<table>
+  <tr><th>Package</th><th>Classes</th><th>Responsibility</th></tr>
+  <tr><td><code>citynav.app</code></td><td>Main</td><td>Menu-driven console UI and input validation</td></tr>
+  <tr><td><code>citynav.model</code></td><td>Road, Route</td><td>Immutable value objects (a road; the result of a query)</td></tr>
+  <tr><td><code>citynav.graph</code></td><td>CityMap</td><td>The city: name lookup, road table, add/remove, building the algs4 graphs</td></tr>
+  <tr><td><code>citynav.algorithms</code></td><td>DijkstraShortestPath, IndexMinHeap</td><td><b>Code written from scratch:</b> Dijkstra's algorithm and its priority queue</td></tr>
+  <tr><td><code>citynav.service</code></td><td>RouteService, ComparisonSummary</td><td>Runs the algorithms and turns vertex numbers into readable routes; comparison statistics</td></tr>
+  <tr><td><code>citynav.io</code></td><td>MapFileIO</td><td>Reading and writing map files</td></tr>
+  <tr><td><code>citynav.tools</code></td><td>MapGenerator, Benchmark, ReportFigures</td><td>Dataset generator, performance measurements, report figures</td></tr>
+  <tr><td><code>citynav.tests</code></td><td>CityNavTests</td><td>18 automated tests</td></tr>
+</table>
+<p><img src="figures/uml_class_diagram.png" width="640" height="480"></p>
+<p class="caption">Figure 1. UML class diagram. Yellow classes were written from scratch; grey classes come from the algs4 library.</p>
+<p><b>Object-oriented principles applied:</b> <i>encapsulation</i> (all fields are private; <code>CityMap</code> hides how roads are stored and how the graph is rebuilt);
+<i>single responsibility</i> (UI, model, graph, algorithms and I/O are in separate classes); <i>immutability</i> (<code>Road</code> and <code>Route</code> cannot change after creation);
+an <i>enum</i> (<code>RouteService.Algorithm</code>) to choose the algorithm; and exceptions (<code>IllegalArgumentException</code>) with clear messages for invalid input, which the UI catches and shows to the user.</p>
+
+<h2>5. Selected Algorithms and Data Structures</h2>
+<table>
+  <tr><th>Class / Algorithm</th><th>Source</th><th>Role in the project</th><th>Why this choice</th></tr>
+  <tr><td>EdgeWeightedDigraph, DirectedEdge</td><td>algs4</td><td>Stores the city map as adjacency lists</td><td>Roads are directed (one-way streets) and weighted (km). Adjacency lists use O(V + E) space; city maps are sparse, so an adjacency matrix (O(V²)) would waste memory.</td></tr>
+  <tr><td><b>DijkstraShortestPath</b></td><td><b>own</b></td><td>Shortest route by distance</td><td>All road lengths are positive, so Dijkstra is correct and faster than Bellman-Ford (O(VE)).</td></tr>
+  <tr><td><b>IndexMinHeap</b></td><td><b>own</b></td><td>Priority queue inside Dijkstra (plays the role of algs4 IndexMinPQ)</td><td>Needs <i>decrease-key</i>: when a shorter path to a location is found, its priority is lowered in O(log V) instead of inserting a duplicate.</td></tr>
+  <tr><td>BreadthFirstDirectedPaths</td><td>algs4</td><td>Route with the fewest road segments (baseline)</td><td>The directed version of BreadthFirstPaths, needed because roads are one-way edges. It works on an unweighted <code>Digraph</code>, which <code>CityMap</code> builds alongside the weighted graph.</td></tr>
+  <tr><td>SeparateChainingHashST</td><td>algs4</td><td>name → vertex number; "from→to" → Road</td><td>This is the book's hash symbol table (the brief's "HashST"). Lookups take O(1) on average, so the user can type names instead of numbers.</td></tr>
+  <tr><td>ArrayList&lt;String&gt;</td><td>Java</td><td>vertex number → name</td><td>Vertex numbers are 0..V-1, so an array gives the reverse mapping in O(1) without a second hash table.</td></tr>
+  <tr><td>DijkstraSP</td><td>algs4</td><td>Test oracle and benchmark reference</td><td>Proves that our Dijkstra gives exactly the same distances (test T04) and lets us compare speed.</td></tr>
+  <tr><td>Stack, StdRandom</td><td>algs4</td><td>Path reconstruction; random numbers for the generator</td><td>The stack reverses the chain of <code>edgeTo[]</code> links into travel order.</td></tr>
+</table>
+
+<div class="note"><b>Library code vs. code written from scratch.</b> Written from scratch: <code>DijkstraShortestPath</code> (Dijkstra's algorithm),
+<code>IndexMinHeap</code> (indexed binary-heap priority queue with decrease-key), <code>CityMap</code> (road table and lazy rebuild for edge removal),
+<code>MapGenerator</code>, <code>Benchmark</code>, the UI and the tests. Taken from algs4: <code>EdgeWeightedDigraph</code>, <code>DirectedEdge</code>,
+<code>Digraph</code>, <code>BreadthFirstDirectedPaths</code>, <code>DijkstraSP</code> (used only for verification and comparison),
+<code>SeparateChainingHashST</code>, <code>Stack</code> and <code>StdRandom</code>.</div>
+
+<h2>6. Implementation Details</h2>
+<h3>6.1 Dijkstra's algorithm (written from scratch)</h3>
+<p><code>distTo[v]</code> holds the shortest known distance from the start to <i>v</i>, and <code>edgeTo[v]</code> holds the last road on that path.
+The algorithm repeatedly removes the closest unfinished location from the priority queue and <i>relaxes</i> each road leaving it:</p>
+<pre>distTo[s] = 0;  all other distTo = infinity;  pq.insert(s, 0)
+while pq is not empty:
+    v = pq.delMin()                       // closest unfinished location
+    for each road e = v -> w:
+        if distTo[v] + e.weight() &lt; distTo[w]:       // relax
+            distTo[w] = distTo[v] + e.weight();  edgeTo[w] = e
+            if pq.contains(w): pq.decreaseKey(w, distTo[w])
+            else:              pq.insert(w, distTo[w])</pre>
+<p>Because all weights are non-negative, a location's distance is final once it leaves the queue. The constructor rejects negative weights with an exception.
+The route is rebuilt by following <code>edgeTo[]</code> back from the destination and pushing each road onto a stack, which reverses the order.</p>
+
+<h3>6.2 Indexed binary heap (written from scratch)</h3>
+<p>The heap stores location indices ordered by their distance. Three arrays are kept consistent: <code>heap[pos]</code> (index at a heap position),
+<code>pos[index]</code> (position of an index, -1 if absent) and <code>keys[index]</code>. The <code>pos[]</code> array makes <code>contains()</code> O(1) and lets
+<code>decreaseKey()</code> find an element instantly and <i>swim</i> it up in O(log V). <code>delMin()</code> swaps the root with the last element and lets it <i>sink</i> down.</p>
+
+<h3>6.3 Removing roads</h3>
+<p>The algs4 <code>EdgeWeightedDigraph</code> cannot remove edges. We therefore keep the roads in a hash symbol table keyed by <code>"fromId->toId"</code>.
+This table is the "source of truth". Adding or removing a road changes only this table (O(1) on average) and sets a <code>dirty</code> flag. The next time an algorithm needs
+the graph, <code>CityMap.graph()</code> rebuilds the <code>EdgeWeightedDigraph</code> (and the unweighted <code>Digraph</code> for BFS) in O(V + E).
+This <b>lazy rebuild</b> means that several edits in a row cost only one rebuild, and queries without edits cost nothing extra.
+The same table also rejects duplicate roads and gives the length of road <i>u→v</i> in O(1), which is used to compute the real km of a BFS route.
+<i>Alternative considered:</i> writing our own adjacency structure with removable edges. We rejected it because it would replace the required algs4 class, and removal from a linked list costs O(outdegree) anyway.</p>
+
+<h3>6.4 Input validation and error handling</h3>
+<ul>
+  <li>Unknown location names cause a clear message, and the program asks again (it also accepts numbers from the list).</li>
+  <li>Distances must be positive, finite numbers. "abc", "-3", "0" and "NaN" are rejected, and a comma is accepted as the decimal separator.</li>
+  <li>Duplicate roads, roads from a location to itself, empty names, names with commas and purely numeric names are rejected.</li>
+  <li>Unreachable destinations produce "there is NO route" instead of a crash, and an empty map is handled.</li>
+  <li>File errors report the file name and line number, for example <i>"novagrad.txt, line 12: distance is not a number"</i>.</li>
+</ul>
+
+<h3>6.5 Dataset</h3>
+<p><b>Main dataset</b> (<code>data/novagrad.txt</code>): a fictional city, "Novagrad", written by hand for this project, with <b>25 locations and 95 directed roads</b>
+(46 two-way streets and 3 one-way streets). This exceeds the minimum of 20 locations and 35 connections. It deliberately contains a long direct highway
+(Central Square to Airport, 18 km) next to a shorter route through the city (12 km), and one-way streets (for example Old Town → City Hall).</p>
+<p><b>Generated datasets</b> (<code>MapGenerator</code>, included): the locations are placed on a jittered grid about 0.5 km apart, like city blocks. A "snake" path through all cells
+guarantees that the city is connected. Then the remaining grid streets and random local shortcuts are added until <i>E</i> roads exist. Each road's length is the straight-line distance
+multiplied by a random detour factor between 1.0 and 1.6. A fixed seed makes every map reproducible. The sizes used were 100 to 128,000 locations with E = 4V.</p>
+
+<h2>7. Algorithm Comparison and Complexity Analysis</h2>
+<h3>7.1 Complexity</h3>
+<table>
+  <tr><th>Operation</th><th>Time</th><th>Extra space</th><th>Explanation</th></tr>
+  <tr><td>Dijkstra (own, binary heap)</td><td>O(E log V)</td><td>O(V)</td><td>Each road is relaxed once and each relaxation may cost one O(log V) heap operation; V delMin operations cost O(V log V).</td></tr>
+  <tr><td>BFS</td><td>O(V + E)</td><td>O(V)</td><td>Each vertex is enqueued once and each edge is examined once.</td></tr>
+  <tr><td>Heap insert / delMin / decreaseKey</td><td>O(log V)</td><td>O(V) total</td><td>The height of a binary heap is ⌊log₂ V⌋.</td></tr>
+  <tr><td>Name → vertex lookup</td><td>O(1) average</td><td>O(V)</td><td>Hash symbol table with separate chaining.</td></tr>
+  <tr><td>Add / remove road</td><td>O(1) average + lazy O(V + E) rebuild</td><td>O(E)</td><td>The rebuild happens once before the next query.</td></tr>
+  <tr><td>Roads leaving a location</td><td>O(d log d)</td><td>O(d)</td><td><i>d</i> = outdegree, sorted by name for display.</td></tr>
+  <tr><td>Route reconstruction</td><td>O(k)</td><td>O(k)</td><td><i>k</i> = number of roads on the route.</td></tr>
+  <tr><td>All-pairs comparison (option 5)</td><td>O(V · E log V)</td><td>O(V)</td><td>One Dijkstra and one BFS run from every location.</td></tr>
+  <tr><td>Storing the graph</td><td>-</td><td>O(V + E)</td><td>Adjacency lists.</td></tr>
+</table>
+
+<h3>7.2 Why BFS can return a route with fewer roads but a longer distance</h3>
+<p>BFS explores the graph level by level: first all locations 1 road away, then 2 roads away, and so on. It therefore finds the path with the fewest edges,
+but it never looks at the edge weights. A single long road (1 edge) always beats three short roads (3 edges) for BFS, even if the three short roads are much shorter in total.
+Dijkstra orders locations by <i>accumulated distance</i>, so it finds the minimum-weight path. BFS is only guaranteed to give the shortest distance when all roads have the same length.</p>
+<p><b>Example from Novagrad</b> (menu option 4):</p>
+<pre>Algorithm            | Distance     | Segments  | Time
+---------------------+--------------+-----------+-----------
+Dijkstra (own)       | 12.00 km     | 3         | 0.160 ms
+BFS (fewest roads)   | 18.00 km     | 1         | 0.073 ms
+
+Dijkstra route: Central Square -> Tech District -> East Gate -> Airport
+BFS route:      Central Square -> Airport
+-> BFS uses 1 road(s) instead of 3, but is 6.00 km LONGER.</pre>
+<p>A second effect: when several paths have the same number of roads, BFS chooses one of them arbitrarily, depending on the order of the adjacency lists.
+For Harbor → Main Library, all candidate paths have 4 roads, and BFS happened to choose one over the 18 km highway that is <b>28.90 km longer</b> than Dijkstra's 4.9 km route.</p>
+<p><b>All pairs in Novagrad</b> (menu option 5, 600 ordered start/destination pairs):</p>
+<table>
+  <tr><th>Measure</th><th>Dijkstra</th><th>BFS</th></tr>
+  <tr><td>Pairs where the route is longer than the optimum</td><td>0 (always optimal)</td><td>271 of 600 (45.2%)</td></tr>
+  <tr><td>Average route length</td><td>6.94 km</td><td>9.67 km (+39.4%)</td></tr>
+  <tr><td>Average number of road segments</td><td>2.82</td><td>2.44</td></tr>
+</table>
+<p>As expected, BFS always uses the fewest (or equally few) road segments, but almost half of its routes are longer, on average by 39%.</p>
+
+<h2>8. Testing Methodology and Results</h2>
+<p>The tests are in <code>test/citynav/tests/CityNavTests.java</code>, a self-contained runner (no JUnit needed) that prints PASS/FAIL for each test and a summary.
+They cover normal operations, edge cases, correctness against the algs4 reference implementation, and different dataset sizes. Run them with <code>test.bat</code>.</p>
+<table>
+  <tr><th>ID</th><th>Test</th><th>Type</th><th>Expected result</th><th>Result</th></tr>
+  <tr><td>T01</td><td>Load Novagrad dataset</td><td>normal</td><td>≥ 20 locations, ≥ 35 roads; graph V/E match</td><td>PASS (25 / 95)</td></tr>
+  <tr><td>T02</td><td>Dijkstra on a small map with a known answer</td><td>normal</td><td>A→C→D, 2.5 km</td><td>PASS</td></tr>
+  <tr><td>T03</td><td>BFS vs Dijkstra on the same map</td><td>comparison</td><td>BFS: 1 road, 5 km; Dijkstra: 2 roads, 2.5 km</td><td>PASS</td></tr>
+  <tr><td>T04</td><td>Own Dijkstra vs algs4 DijkstraSP on random maps (50, 500, 3,000 locations)</td><td>correctness</td><td>Identical distances for all 17,750 (source, vertex) pairs</td><td>PASS</td></tr>
+  <tr><td>T05</td><td>Unknown location name / null</td><td>edge case</td><td>Exception "Unknown location"</td><td>PASS</td></tr>
+  <tr><td>T06</td><td>Isolated location; destination behind one-way roads</td><td>edge case (disconnected vertices)</td><td>"no route", distance = ∞</td><td>PASS</td></tr>
+  <tr><td>T07</td><td>Start = destination</td><td>edge case</td><td>0 km, 0 segments</td><td>PASS</td></tr>
+  <tr><td>T08</td><td>Remove roads, then add one back</td><td>normal (dynamic map)</td><td>Route changes 2.5 → 3.0 → 5.0 → 2.5 km</td><td>PASS</td></tr>
+  <tr><td>T09</td><td>Duplicate road, negative/zero/NaN distance, self-loop</td><td>edge case (duplicate keys)</td><td>Rejected, map unchanged</td><td>PASS</td></tr>
+  <tr><td>T10</td><td>One-way vs two-way roads</td><td>normal</td><td>2 directed roads vs 1</td><td>PASS</td></tr>
+  <tr><td>T11</td><td>Remove a road that does not exist</td><td>edge case</td><td>Returns false / 0</td><td>PASS</td></tr>
+  <tr><td>T12</td><td>IndexMinHeap ordering and decreaseKey</td><td>unit (own structure)</td><td>Keys come out sorted; decreased key first</td><td>PASS</td></tr>
+  <tr><td>T13</td><td>Empty map, empty heap, empty name</td><td>edge case (empty input)</td><td>Clear exceptions, no crash</td><td>PASS</td></tr>
+  <tr><td>T14</td><td>Generator with 20, 100, 1,000 and 10,000 locations</td><td>dataset sizes</td><td>Exact V and E; every location reachable</td><td>PASS</td></tr>
+  <tr><td>T15</td><td>Save the map and load it again</td><td>normal (I/O)</td><td>Same counts, same shortest distance</td><td>PASS</td></tr>
+  <tr><td>T16</td><td>Case-insensitive names, duplicate and invalid names</td><td>edge case</td><td>Duplicates rejected; lookup ignores case</td><td>PASS</td></tr>
+  <tr><td>T17</td><td>Novagrad Central Square → Airport, plus all pairs</td><td>comparison</td><td>BFS 1 road / 18 km; Dijkstra 12 km</td><td>PASS</td></tr>
+  <tr><td>T18</td><td>Timed queries on 100 to 50,000 locations</td><td>timing / sizes</td><td>Dijkstra never longer than BFS</td><td>PASS</td></tr>
+</table>
+<p><b>Result: 18 passed, 0 failed.</b> Console output of the test run (excerpt, full output in <code>results/test_output.txt</code>):</p>
+<pre>[PASS] T03 BFS finds fewer roads but a LONGER route than Dijkstra
+       17750 (source, vertex) distances identical
+[PASS] T04 Own Dijkstra == algs4 DijkstraSP on random maps (all vertices)
+       Dijkstra (own): Central Square -> Tech District -> East Gate -> Airport | 12.00 km | 3 road segment(s)
+       BFS (fewest roads): Central Square -> Airport | 18.00 km | 1 road segment(s)
+       all pairs: BFS longer in 271 of 600 trips (45.2%)
+[PASS] T17 Novagrad: Central Square -> Airport (Dijkstra vs BFS example)
+       V=   100  Dijkstra 0.099 ms (10.00 km, 14 roads)   BFS 0.055 ms (10.18 km, 12 roads)
+       V=  1000  Dijkstra 1.514 ms (21.70 km, 34 roads)   BFS 0.769 ms (24.85 km, 26 roads)
+       V= 10000  Dijkstra 9.035 ms (106.88 km, 185 roads)   BFS 10.527 ms (123.84 km, 155 roads)
+       V= 50000  Dijkstra 44.407 ms (157.00 km, 266 roads)   BFS 34.372 ms (175.06 km, 239 roads)
+[PASS] T18 Timing: route queries on maps of increasing size
+==========================================
+RESULT: 18 passed, 0 failed, 18 total
+==========================================</pre>
+<p><b>Evidence of the application running</b> (excerpt of <code>results/sample_session.txt</code>, recorded from <code>test/demo_input.txt</code>). After the
+Tech District ↔ East Gate street is removed, the next query automatically uses the updated map:</p>
+<pre>Choose an option: 8
+From: Tech District
+To:   East Gate
+Remove both directions? (y/n): y
+2 directed road(s) removed. Routes will now use the updated map.
+
+Choose an option: 2
+Start location: Central Square
+Destination:    Airport
+
+Dijkstra (own) route:
+   1. Central Square
+   2. City Hall
+   3. Fire Station
+   4. Stadium
+   5. East Gate
+   6. Airport
+Total distance: 12.50 km   Road segments: 5
+
+Choose an option: 7
+From: Tech District
+To:   East Gate
+Distance in km: -3
+  Please enter a positive number, e.g. 2.5
+Distance in km: 3.0
+Two-way street? (y/n): y
+Road added. Routes will now use the updated map.
+
+Choose an option: 2
+Start location: Atlantis
+  Unknown location "Atlantis". Type a name or a number (see option 1).
+Start location: Zoo
+Destination:    Lake Resort
+
+Dijkstra (own) route:
+   1. Zoo
+   2. North Suburb
+   3. Lake Resort
+Total distance: 12.40 km   Road segments: 2</pre>
+
+<h2>9. Performance Evaluation</h2>
+<p><b>Method</b> (<code>citynav.tools.Benchmark</code>): maps with V = 1,000 to 128,000 locations and E = 4V roads were generated with a fixed seed. For each size, 20 random start
+locations were chosen and each algorithm computed all shortest paths from each start (a full single-source run). This was repeated in 7 rounds, with garbage collection
+before each round, and the <b>median</b> round is reported as the time per run. Before measuring, a warm-up phase lets the JIT compiler optimise the code.
+Machine: Windows 11, OpenJDK 21, heap limit 3 GB.</p>
+<table>
+  <tr><th>V</th><th>E</th><th>BFS (ms)</th><th>Dijkstra own (ms)</th><th>Dijkstra algs4 (ms)</th><th>Dijkstra / BFS</th><th>BFS ns per (V+E)</th><th>Dijkstra ns per E·log₂V</th><th>Trips where BFS is longer</th><th>BFS extra distance</th></tr>
+  <tr><td>1,000</td><td>4,000</td><td>0.048</td><td>0.135</td><td>0.168</td><td>2.8×</td><td>9.5</td><td>3.4</td><td>91.0%</td><td>+20.4%</td></tr>
+  <tr><td>2,000</td><td>8,000</td><td>0.126</td><td>0.345</td><td>0.416</td><td>2.7×</td><td>12.6</td><td>3.9</td><td>93.0%</td><td>+17.1%</td></tr>
+  <tr><td>4,000</td><td>16,000</td><td>0.262</td><td>0.710</td><td>0.999</td><td>2.7×</td><td>13.1</td><td>3.7</td><td>96.5%</td><td>+17.1%</td></tr>
+  <tr><td>8,000</td><td>32,000</td><td>0.531</td><td>1.400</td><td>1.653</td><td>2.6×</td><td>13.3</td><td>3.4</td><td>97.5%</td><td>+14.1%</td></tr>
+  <tr><td>16,000</td><td>64,000</td><td>1.189</td><td>3.308</td><td>4.392</td><td>2.8×</td><td>14.9</td><td>3.7</td><td>99.5%</td><td>+15.6%</td></tr>
+  <tr><td>32,000</td><td>128,000</td><td>5.211</td><td>14.454</td><td>14.954</td><td>2.8×</td><td>32.6</td><td>7.5</td><td>99.5%</td><td>+16.0%</td></tr>
+  <tr><td>64,000</td><td>256,000</td><td>18.362</td><td>47.013</td><td>47.497</td><td>2.6×</td><td>57.4</td><td>11.5</td><td>99.0%</td><td>+15.5%</td></tr>
+  <tr><td>128,000</td><td>512,000</td><td>43.146</td><td>105.799</td><td>108.676</td><td>2.5×</td><td>67.4</td><td>12.2</td><td>100.0%</td><td>+16.6%</td></tr>
+</table>
+<p class="caption">Table: Dijkstra vs BFS, median time of one single-source run, and route quality on 200 random trips per size. Raw data: results/benchmark_results.csv.</p>
+<p><img src="figures/benchmark_chart.png" width="620" height="366"></p>
+<p class="caption">Figure 2. Execution time against the number of locations.</p>
+
+<h3>Interpretation</h3>
+<ul>
+  <li><b>BFS is about 2.5–2.8 times faster than Dijkstra</b> at every size. Both scan every road once, but Dijkstra also performs heap operations costing O(log V)
+      each and compares floating-point distances, while BFS only uses a FIFO queue with O(1) operations. This matches the theory: O(V + E) against O(E log V).</li>
+  <li><b>Growth rate.</b> Up to 16,000 locations, the normalised costs stay almost constant (BFS ≈ 10–15 ns per V+E, Dijkstra ≈ 3.4–3.9 ns per E·log₂V).
+      This is exactly what O(V + E) and O(E log V) predict: doubling the input roughly doubles the BFS time and slightly more than doubles the Dijkstra time.</li>
+  <li><b>Above 16,000 locations</b>, both normalised costs rise (by about 3–5×). The cause is not the algorithm but the hardware: the graph's adjacency lists
+      (millions of small Java objects) no longer fit in the CPU cache, so memory accesses become slower. Because <i>both</i> algorithms slow down by the same factor,
+      the Dijkstra/BFS ratio stays at about 2.6×, confirming that the extra log V factor of Dijkstra is the only algorithmic difference.</li>
+  <li><b>Our Dijkstra vs algs4 DijkstraSP:</b> the times are nearly identical (ours is up to about 30% faster on small maps), which shows that the hand-written binary heap is a
+      correct and efficient implementation. Test T04 confirms that the results are identical.</li>
+  <li><b>Speed vs. correctness trade-off:</b> on generated city grids, BFS gives a longer route in 91–100% of trips, on average 14–20% longer. On large maps,
+      many different paths have the same number of roads, so BFS almost never picks the shortest one by chance. BFS is faster, but for navigation by distance its answer is usually wrong.
+      Dijkstra is the correct choice, and at about 0.1 s for a 128,000-location map it is fast enough for interactive use.</li>
+</ul>
+
+<h2>10. Conclusion and Possible Improvements</h2>
+<p>The project delivers a working, menu-driven navigation system that satisfies all seven functional requirements. It loads a 25-location map,
+finds shortest routes with a Dijkstra implementation written from scratch (including its indexed priority queue), lets the user add and remove roads, and compares
+Dijkstra with BFS both on single trips and statistically. The experiments confirm the theory: BFS runs in O(V + E) and is about 2.6× faster, but because it ignores
+road lengths it returned a longer route in 45% of Novagrad trips (39% longer on average). Dijkstra with a binary heap runs in O(E log V) and always returns the shortest route.
+The road table with a lazy graph rebuild solved the missing edge-removal operation of algs4 in a simple and efficient way.</p>
+<p><b>Possible improvements:</b></p>
+<ul>
+  <li><b>Early stopping:</b> stop Dijkstra as soon as the destination leaves the priority queue (faster for single queries).</li>
+  <li><b>A* search:</b> use the straight-line distance to the destination as a heuristic to explore far fewer locations.</li>
+  <li><b>Travel time instead of distance:</b> store speed limits or traffic data and let the user choose between "shortest" and "fastest".</li>
+  <li><b>Caching:</b> keep the shortest-path tree of recent starts until the map changes.</li>
+  <li><b>Incremental updates</b> instead of a full rebuild after each change, for very large maps with frequent edits.</li>
+  <li>A graphical map view and real map data (for example OpenStreetMap).</li>
+</ul>
+
+<h2>11. References</h2>
+<ol>
+  <li>R. Sedgewick and K. Wayne, <i>Algorithms, 4th Edition</i>, Addison-Wesley, 2011. Chapters 2.4 (Priority Queues), 3.4 (Hash Tables), 4.1–4.2 (Graphs, Digraphs), 4.4 (Shortest Paths).</li>
+  <li>Princeton algs4 library and documentation: https://algs4.cs.princeton.edu/code/</li>
+  <li>E. W. Dijkstra, "A note on two problems in connexion with graphs", <i>Numerische Mathematik</i>, 1, pp. 269–271, 1959.</li>
+  <li>T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein, <i>Introduction to Algorithms</i>, 3rd ed., MIT Press, 2009. Chapters 6 (Heapsort), 22.2 (BFS), 24.3 (Dijkstra).</li>
+  <li>Data Structures Term Project 2026/2027, Assignment Brief and Project Catalogue.</li>
+</ol>
+
+</body>
+</html>

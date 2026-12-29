@@ -1,0 +1,39 @@
+=== Smart City Navigation - test suite ===
+
+       25 locations, 95 directed roads
+[PASS] T01 Load dataset: Novagrad has >= 20 locations and >= 35 roads
+       Dijkstra (own): A -> C -> D | 2.50 km | 2 road segment(s)
+[PASS] T02 Dijkstra finds the shortest route on a small known map
+       Dijkstra (own): A -> C -> D | 2.50 km | 2 road segment(s)  vs  BFS (fewest roads): A -> D | 5.00 km | 1 road segment(s)
+[PASS] T03 BFS finds fewer roads but a LONGER route than Dijkstra
+       17750 (source, vertex) distances identical
+[PASS] T04 Own Dijkstra == algs4 DijkstraSP on random maps (all vertices)
+[PASS] T05 Unknown location name gives a clear error
+[PASS] T06 Unreachable destination (disconnected / one-way) -> no route
+[PASS] T07 Start == destination -> route with 0 km and 0 segments
+[PASS] T08 Removing a road changes the route; adding it back restores it
+[PASS] T09 Invalid roads rejected: duplicate, negative, zero, self-loop
+[PASS] T10 One-way vs two-way roads are stored correctly
+[PASS] T11 Removing a road that does not exist returns false
+[PASS] T12 IndexMinHeap (from scratch) returns keys in sorted order + decreaseKey
+[PASS] T13 Empty map / empty heap edge cases
+       V=20 E=80 connected
+       V=100 E=400 connected
+       V=1000 E=4000 connected
+       V=10000 E=40000 connected
+[PASS] T14 Generator creates maps of different sizes, fully connected
+[PASS] T15 Save + load gives the same map
+[PASS] T16 Location names are case-insensitive; duplicates rejected
+       Dijkstra (own): Central Square -> Tech District -> East Gate -> Airport | 12.00 km | 3 road segment(s)
+       BFS (fewest roads): Central Square -> Airport | 18.00 km | 1 road segment(s)
+       all pairs: BFS longer in 271 of 600 trips (45.2%)
+[PASS] T17 Novagrad: Central Square -> Airport (Dijkstra vs BFS example)
+       V=   100  Dijkstra 0.108 ms (10.00 km, 14 roads)   BFS 0.074 ms (10.18 km, 12 roads)
+       V=  1000  Dijkstra 0.651 ms (21.70 km, 34 roads)   BFS 0.636 ms (24.85 km, 26 roads)
+       V= 10000  Dijkstra 7.390 ms (106.88 km, 185 roads)   BFS 11.016 ms (123.84 km, 155 roads)
+       V= 50000  Dijkstra 44.576 ms (157.00 km, 266 roads)   BFS 30.232 ms (175.06 km, 239 roads)
+[PASS] T18 Timing: route queries on maps of increasing size
+
+==========================================
+RESULT: 18 passed, 0 failed, 18 total
+==========================================

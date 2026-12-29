@@ -1,0 +1,19 @@
+Dijkstra vs BFS benchmark (E = 4V, 20 sources x 7 rounds per size, times = median ms per single-source run)
+
+       V        E |    BFS ms Dijk own ms Dijk algs4 ms | BFS ns/(V+E)  Dijk ns/ElogV | BFS longer  BFS extra
+------------------+-------------------------------------+-----------------------------+----------------------
+    1000     4000 |     0.048       0.135         0.168 |         9.52           3.38 |      91.0%      20.4%
+    2000     8000 |     0.126       0.345         0.416 |        12.60           3.93 |      93.0%      17.1%
+    4000    16000 |     0.262       0.709         0.999 |        13.12           3.71 |      96.5%      17.1%
+    8000    32000 |     0.531       1.400         1.653 |        13.27           3.38 |      97.5%      14.1%
+   16000    64000 |     1.189       3.308         4.392 |        14.86           3.70 |      99.5%      15.6%
+   32000   128000 |     5.211      14.454        14.954 |        32.57           7.55 |      99.5%      16.0%
+   64000   256000 |    18.362      47.013        47.497 |        57.38          11.50 |      99.0%      15.5%
+  128000   512000 |    43.146     105.799       108.676 |        67.42          12.18 |     100.0%      16.5%
+
+Reading the table:
+ - 'ns/(V+E)' staying roughly constant means BFS grows like O(V + E).
+ - 'ns/ElogV' staying roughly constant means Dijkstra grows like O(E log V).
+ - 'BFS longer' = share of random trips where BFS gives a longer route in km;
+   'BFS extra' = how much longer BFS routes are on average.
+Results written to results/benchmark_results.csv
